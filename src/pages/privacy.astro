@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PrivacyPolicy from '@mf/core/legal/PrivacyPolicy.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description={`Privacy Policy for ${SITE.name}: browser-local calculator data, analytics disclosures, cookie usage, and user privacy rights.`}
+>
+  <PrivacyPolicy site={SITE} />
+</BaseLayout>

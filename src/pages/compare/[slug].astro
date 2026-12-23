@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPARISONS, GEAR_BY_ID, type ComparisonItem } from '../../data/espresso';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: ComparisonItem;
+}
+
+const { item } = Astro.props;
+const a = GEAR_BY_ID[item.aId];
+const b = GEAR_BY_ID[item.bId];
+const winner = GEAR_BY_ID[item.winnerId];
+const related = COMPARISONS.filter((c) => c.slug !== item.slug).slice(0, 4);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE.url}/compare/` },
+    { '@type': 'ListItem', position: 3, name: `${a.shortName} vs ${b.shortName}`, item: `${SITE.url}/compare/${item.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: item.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={item.title}
+  description={item.description}
+  jsonLd={[breadcrumbLd, faqLd]}
+  hideNextSteps={true}
+>
+  <article class="mx-auto max-w-4xl px-4 sm:px-8 pt-8 pb-24 md:pb-14 space-y-8">
+    <!-- Breadcrumbs -->
+    <nav aria-label="Breadcrumb" class="font-mono text-xs flex flex-wrap items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/compare/" class="hover:underline">Compare</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{a.shortName} vs {b.shortName}</span>
+    </nav>
+
+    <!-- Editorial Header -->
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <span class="px-2 py-0.5 rounded font-semibold" style="background:var(--sage-soft);color:var(--sage)">Verified Dec 2026</span>
+        <span style="color:var(--muted)">Independent Editorial · Zero Brand Sponsorship</span>
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight" style="color:var(--ink)">
+        {item.title}
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--muted)">{item.description}</p>
+    </header>
+
+    <!-- Answer-First Winner Verdict Box -->
+    <section class="editorial-sheet p-5 sm:p-6 border-l-4 space-y-4" style="border-left-color:var(--accent)">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Answer-First Verdict</span>
+        <span class="font-mono text-xs px-2.5 py-1 rounded font-bold" style="background:var(--highlight);color:var(--highlight-ink)">
+          Overall Winner: {winner.name}
+        </span>
+      </div>
+      <p class="text-sm sm:text-base font-medium leading-relaxed" style="color:var(--ink)">
+        {item.quickVerdict}
+      </p>
+      <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Why {winner.shortName} wins:</strong> {item.winnerReason}
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href={`/api/go?p=${winner.affiliateSlug}`}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="ui-btn-primary inline-flex items-center px-4 py-2 text-xs sm:text-sm"
+        >
+          Check {winner.shortName} on Amazon →
+        </a>
+        <a href={`/${item.deepLinkQuery}`} class="ui-btn-secondary inline-flex items-center px-4 py-2 text-xs sm:text-sm">
+          Test This Matchup in Sizer ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Spec Matrix -->
+    <section class="space-y-3">
+      <h2 class="font-display text-2xl font-bold" style="color:var(--ink)">Verified 2026 Spec Table</h2>
+      <div class="editorial-sheet overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="border-color:var(--border);background:var(--surface-alt);color:var(--muted)">
+              <th class="py-3 px-4">Specification</th>
+              <th class="py-3 px-4">{a.name}</th>
+              <th class="py-3 px-4">{b.name}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">Boiler / Burr</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{a.boilerLabel}</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{b.boilerLabel}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">Heat-Up Time</td>
+              <td class="py-3 px-4 font-mono" style="color:var(--ink)">{a.heatupDisplay}</td>
+              <td class="py-3 px-4 font-mono" style="color:var(--ink)">{b.heatupDisplay}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">Portafilter / Burr</td>
+              <td class="py-3 px-4 font-mono" style="color:var(--muted)">{a.portafilterMm ? `${a.portafilterMm}mm` : `${a.burrMm}mm burr`}</td>
+              <td class="py-3 px-4 font-mono" style="color:var(--muted)">{b.portafilterMm ? `${b.portafilterMm}mm` : `${b.burrMm}mm burr`}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">PID / Control</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{a.pidNote}</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{b.pidNote}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">OPV / Retention</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{a.opvNote}</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{b.opvNote}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">Steam Power</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{a.steamPower}</td>
+              <td class="py-3 px-4" style="color:var(--muted)">{b.steamPower}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">Circuit Draw</td>
+              <td class="py-3 px-4 font-mono text-xs" style="color:var(--muted)">{a.circuitNote}</td>
+              <td class="py-3 px-4 font-mono text-xs" style="color:var(--muted)">{b.circuitNote}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">2026 Retail Tier</td>
+              <td class="py-3 px-4 font-mono font-semibold" style="color:var(--accent)">{a.msrpTier}</td>
+              <td class="py-3 px-4 font-mono font-semibold" style="color:var(--accent)">{b.msrpTier}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">Retailer Link</td>
+              <td class="py-3 px-4">
+                <a href={`/api/go?p=${a.affiliateSlug}`} target="_blank" rel="sponsored nofollow noopener" class="editorial-link font-semibold">
+                  Check {a.shortName} →
+                </a>
+              </td>
+              <td class="py-3 px-4">
+                <a href={`/api/go?p=${b.affiliateSlug}`} target="_blank" rel="sponsored nofollow noopener" class="editorial-link font-semibold">
+                  Check {b.shortName} →
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px]" style="color:var(--muted)">
+        FTC Disclosure: Links via <code class="font-mono">/api/go</code> are Amazon Associates links (<code class="font-mono">rel="sponsored nofollow noopener"</code>). We never hardcode live retail prices.
+      </p>
+    </section>
+
+    <!-- SCA Extraction & Boiler Physics -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="editorial-sheet p-5 space-y-2.5">
+        <h2 class="font-display text-xl font-bold" style="color:var(--ink)">SCA Extraction &amp; Thermal Math</h2>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">{item.extractionMath}</p>
+      </div>
+      <div class="editorial-sheet p-5 space-y-2.5">
+        <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Morning Workflow &amp; Steam Reality</h2>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">{item.workflowAnalysis}</p>
+      </div>
+    </section>
+
+    <!-- Who Should Buy A vs B -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="editorial-sheet p-5 space-y-3">
+        <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Buy {a.shortName} If…</h2>
+        <ul class="space-y-2 text-sm list-disc pl-5" style="color:var(--muted)">
+          {item.whoShouldBuyA.map((pt) => <li>{pt}</li>)}
+        </ul>
+      </div>
+      <div class="editorial-sheet p-5 space-y-3">
+        <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Buy {b.shortName} If…</h2>
+        <ul class="space-y-2 text-sm list-disc pl-5" style="color:var(--muted)">
+          {item.whoShouldBuyB.map((pt) => <li>{pt}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Mandatory Who Should Skip / When to Walk Away -->
+    <section class="editorial-sheet p-5 sm:p-6 border-l-4 space-y-2" style="border-left-color:var(--sage);background:var(--surface-alt)">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Who Should Skip / When to Walk Away</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">{item.walkAwayBoth}</p>
+      <p class="text-xs font-mono pt-1" style="color:var(--muted)">
+        Water Care Note: Maintain 40–75 ppm SCA water hardness via an NSF softening filter to avoid voiding boiler warranties.
+      </p>
+    </section>
+
+    <!-- FAQs -->
+    <section class="editorial-sheet p-5 sm:p-6 space-y-3">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Matchup FAQs</h2>
+      <div class="divide-y" style="border-color:var(--border)">
+        {item.faqs.map((f) => (
+          <div class="py-3 space-y-1">
+            <h3 class="font-semibold text-sm" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Matchups -->
+    <section class="space-y-3">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">More 2026 Espresso Matchups</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {related.map((r) => (
+          <a href={`/compare/${r.slug}/`} class="editorial-sheet editorial-sheet-hover p-4 block space-y-1">
+            <div class="font-semibold text-sm" style="color:var(--ink)">{r.title}</div>
+            <div class="text-xs" style="color:var(--accent)">Read comparison →</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <!-- Mobile-Only (md:hidden) Sticky Bottom Winner CTA Bar -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-4 py-3 flex items-center justify-between gap-3" style="background:var(--surface);border-color:var(--border);box-shadow:0 -4px 16px rgba(28,25,23,0.12)">
+    <div class="min-w-0">
+      <div class="font-mono text-[10px] uppercase" style="color:var(--sage)">Matchup Winner</div>
+      <div class="font-display text-sm font-bold truncate" style="color:var(--ink)">{winner.shortName}</div>
+    </div>
+    <a
+      href={`/api/go?p=${winner.affiliateSlug}`}
+      target="_blank"
+      rel="sponsored nofollow noopener"
+      class="ui-btn-primary px-4 py-2 text-xs whitespace-nowrap shrink-0"
+    >
+      Check Price →
+    </a>
+  </div>
+</BaseLayout>

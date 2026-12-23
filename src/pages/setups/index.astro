@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { SETUPS, GEAR_BY_ID } from '../../data/espresso';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Setups', item: `${SITE.url}/setups/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is the best home espresso setup budget sweet spot in 2026?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Two major sweet spots exist: ~$950 (Breville Bambino Plus + Turin DF64 Gen 2) for fast mornings, and ~$2,100 (Breville Dual Boiler + DF64 Gen 2) for 4+ daily lattes and light-roast precision.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How much does a home espresso bar save over 5 years?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'At 3–4 milk drinks per day using $20/lb specialty beans and $45/yr NSF water filters, a home setup costs roughly $1.05–$1.25 per drink versus $6.25 at a café—saving $20,000+ over 5 years.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Home-Barista Espresso Setup Blueprints (2026)"
+  description="10 verified home-barista sizing guides: 4 lattes/day, 3-minute heat-up, light-roast 64mm flat burrs, Dual Boiler vs HX, and $1,000 budget splits."
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-6xl px-4 sm:px-8 py-10 space-y-8">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs uppercase tracking-[0.14em]" style="color:var(--accent)">Barista Sizing Blueprints · Dec 2026</p>
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold" style="color:var(--ink)">
+        10 Home-Barista Setup &amp; Boiler Sizing Guides
+      </h1>
+      <p class="text-sm sm:text-base max-w-2xl" style="color:var(--muted)">
+        Concrete machine + grinder pairings sized by daily milk volume, morning heat-up window, roast density, and SCA water standards.
+      </p>
+      <div class="pt-1 flex flex-wrap gap-3">
+        <a href="/" class="ui-btn-primary px-4 py-2 text-xs">Launch Interactive Espresso Sizer →</a>
+        <a href="/compare/" class="ui-btn-secondary px-4 py-2 text-xs">Compare 12 Matchups →</a>
+      </div>
+    </header>
+
+    <!-- Boiler Architecture Quick Matrix -->
+    <div class="editorial-sheet p-5 space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Boiler Architecture Quick-Pick Matrix</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="border-color:var(--border);background:var(--surface-alt);color:var(--muted)">
+              <th class="py-2.5 px-3">Boiler Type</th>
+              <th class="py-2.5 px-3">Heat-Up</th>
+              <th class="py-2.5 px-3">Consecutive Milk</th>
+              <th class="py-2.5 px-3">2026 Benchmark Model</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold" style="color:var(--ink)">ThermoJet / Thermoblock</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--sage)">3–30 sec</td>
+              <td class="py-2.5 px-3" style="color:var(--muted)">1–4 drinks</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--ink)">Breville Bambino Plus</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold" style="color:var(--ink)">PID Brass Single Boiler</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--muted)">6–8 min</td>
+              <td class="py-2.5 px-3" style="color:var(--muted)">1–2 drinks</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--ink)">Profitec GO</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold" style="color:var(--ink)">Brew-Priority HX (E61)</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--muted)">18–22 min</td>
+              <td class="py-2.5 px-3" style="color:var(--muted)">3–8 drinks</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--ink)">Lelit Mara X</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold" style="color:var(--ink)">Dual Boiler PID</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--accent)">6–18 min</td>
+              <td class="py-2.5 px-3" style="color:var(--muted)">4–12+ drinks</td>
+              <td class="py-2.5 px-3 font-mono" style="color:var(--ink)">Breville BES920 / Lelit Bianca V3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1 text-xs list-disc pl-5 pt-1" style="color:var(--muted)">
+        <li>Always budget 35%–45% for the grinder under $1,500.</li>
+        <li>Filter tap water to 40–75 ppm SCA hardness to protect boilers.</li>
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {SETUPS.map((s) => {
+        const machine = GEAR_BY_ID[s.recommendedMachineId];
+        const grinder = GEAR_BY_ID[s.recommendedGrinderId];
+        return (
+          <article class="editorial-sheet editorial-sheet-hover p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                <span class="px-2 py-0.5 rounded font-semibold" style="background:var(--sage-soft);color:var(--sage)">{s.badge}</span>
+                <span style="color:var(--muted)">{s.targetBudget}</span>
+              </div>
+              <h2 class="font-display text-xl font-bold" style="color:var(--ink)">
+                <a href={`/setups/${s.slug}/`} class="hover:underline">{s.title}</a>
+              </h2>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">{s.quickAnswer}</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t text-xs" style="border-color:var(--border)">
+              <a href={`/setups/${s.slug}/`} class="editorial-link font-semibold">Read Blueprint →</a>
+              <span class="font-mono text-[11px]" style="color:var(--muted)">{machine.shortName} + {grinder.shortName}</span>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

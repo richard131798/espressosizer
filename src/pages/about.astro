@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+<BaseLayout
+  title={`About & Methodology | ${SITE.name}`}
+  description="How EspressoSizer models boiler physics, 64mm flat vs conical burrs, SCA water hardness, and UL 1082 kitchen circuit limits with zero brand sponsorship."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-12 sm:px-8 space-y-8">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <div class="inline-flex items-center gap-2 font-mono text-xs px-2.5 py-1 rounded" style="background:var(--sage-soft);color:var(--sage)">
+        <span>●</span>
+        <span>Machine &amp; Boiler Specs Verified: Dec 2026 · Independent Editorial — Zero Brand Sponsorship</span>
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight" style="color:var(--ink)">
+        About {SITE.name} &amp; Sizing Methodology
+      </h1>
+      <p class="text-base leading-relaxed" style="color:var(--muted)">
+        {SITE.name} is an independent home-barista engineering desk built to prevent the two costliest home espresso mistakes: buying an under-spec’d single boiler for a 4-latte household, or spending $1,500 on a machine paired with a $150 grinder.
+      </p>
+    </header>
+
+    <section class="editorial-sheet p-6 space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Authoritative Technical Standards We Cite</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        Every extraction ratio, water-mineral target, and home electrical warning across our sizer and 22 comparison/setup guides is anchored to published coffee and appliance safety standards:
+      </p>
+      <ul class="space-y-3 text-sm">
+        <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+          <a href="https://sca.coffee/research/coffee-standards" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold">
+            SCA (Specialty Coffee Association) Water &amp; Brewing Standards ↗
+          </a>
+          <span style="color:var(--muted)">— 18–22% extraction yield, 200°F (93°C) baseline brew temperature, and 40–75 ppm calcium hardness targets.</span>
+        </li>
+        <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+          <a href="https://www.ul.com/" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold">
+            UL 1082 Household Electric Coffee Makers Safety Standard ↗
+          </a>
+          <span style="color:var(--muted)">— 120V/15A (1,800W max) vs 20A North American kitchen circuit load safety for dual boilers and thermoblocks.</span>
+        </li>
+        <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+          <a href="https://www.nsf.org/" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold">
+            NSF International Water Filtration Standards (NSF/ANSI 42 &amp; 53) ↗
+          </a>
+          <span style="color:var(--muted)">— Ion-exchange scale softening and chlorine reduction guidelines for residential espresso reservoirs.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="editorial-sheet p-6 space-y-3 border-l-4" style="border-left-color:var(--accent)">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Water-Hardness Descaling &amp; 15A–20A Kitchen Circuit Warning</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        <strong>Scale Protection:</strong> Heating unfiltered hard tap water (&gt;150 ppm CaCO₃) above 195°F deposits mineral scale on 3-way solenoid valves and PID probes, voiding most manufacturer warranties within 18 months. Always use NSF-filtered 40–75 ppm water or remineralized distilled water—never zero-TDS distilled water alone.
+      </p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        <strong>Electrical Load:</strong> Most 120V US home espresso machines draw 1,200W–1,700W. Combined with a 250W flat-burr grinder, a Breville Dual Boiler or ThermoJet approaches the 1,800W limit of a standard 15A kitchen breaker. Never run a toaster, electric kettle, or microwave on the same 15A circuit; use a dedicated 15A or 20A GFI receptacle.
+      </p>
+    </section>
+
+    <section class="space-y-3 text-sm leading-relaxed" style="color:var(--muted)">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Editorial Independence &amp; Affiliate Disclosure</h2>
+      <p>
+        We accept zero paid placements, zero manufacturer sponsorships, and zero free review units in exchange for coverage. Every comparison includes a mandatory <strong>“Who Should Skip / When to Walk Away”</strong> section. As an Amazon Associate we earn from qualifying purchases made through clearly labeled outbound links, at zero additional cost to you.
+      </p>
+      <p>
+        Corrections, spec updates, or lab questions? Email <a href={`mailto:${SITE.email}`} class="editorial-link font-semibold">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

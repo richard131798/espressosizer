@@ -1,0 +1,945 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { ESPRESSO_GEAR, COMPARISONS, SETUPS, sizeEspressoSetup } from '../data/espresso';
+
+const defaultResult = sizeEspressoSetup({
+  drinksPerDay: 4,
+  milkSharePct: 70,
+  heatupTolerance: 'fast',
+  budgetUsd: 1200,
+  roastProfile: 'medium',
+});
+
+const webAppLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} — Home Espresso Machine & Grinder Sizer`,
+  url: `${SITE.url}/`,
+  applicationCategory: 'UtilityApplication',
+  operatingSystem: 'Any (Browser-based)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description: SITE.description,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }],
+};
+
+const homeFaqs = [
+  {
+    q: 'How much of my home espresso budget should go to the grinder?',
+    a: 'Allocate 35% to 45% of a sub-$1,500 budget to the grinder. A 64mm flat-burr grinder (like the Turin DF64 Gen 2) paired with a $500 Breville Bambino Plus consistently out-extracts a $1,200 machine paired with a $150 entry grinder.',
+  },
+  {
+    q: 'When do I actually need a Dual Boiler instead of a Single Boiler?',
+    a: 'Step up to a Dual Boiler (Breville Dual Boiler or Lelit Bianca V3) or Heat Exchanger (Lelit Mara X) once you pull 3 or more consecutive milk drinks per morning. Single boilers like the Profitec GO are ideal for straight espresso and 1–2 lattes.',
+  },
+  {
+    q: 'Why do light single-origin roasts require 64mm+ flat burrs and adjustable PID?',
+    a: 'Dense light roasts resist water extraction at fixed 200°F. Unimodal 64mm flat burrs cut channeling fines while 202°F–205°F PID and low-pressure pre-infusion push SCA extraction yield into the sweet 20.5%–22.5% band.',
+  },
+  {
+    q: 'Will a home Dual Boiler trip a standard 15A US kitchen circuit?',
+    a: 'UL 1082 certified home dual boilers either cap combined draw under 1,700W (Breville BES920) or alternate heating elements at 1,400W (Lelit Bianca V3). Avoid running a toaster or electric kettle on the same 15A (1,800W) breaker.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const clientGearJson = JSON.stringify(
+  ESPRESSO_GEAR.map((g) => ({
+    id: g.id,
+    name: g.name,
+    shortName: g.shortName,
+    category: g.category,
+    boilerType: g.boilerType,
+    boilerLabel: g.boilerLabel,
+    heatupMin: g.heatupMin,
+    heatupDisplay: g.heatupDisplay,
+    portafilterMm: g.portafilterMm,
+    burrMm: g.burrMm,
+    burrType: g.burrType,
+    hasPid: g.hasPid,
+    msrpTier: g.msrpTier,
+    budgetFloorUsd: g.budgetFloorUsd,
+    budgetCeilingUsd: g.budgetCeilingUsd,
+    wattageW: g.wattageW,
+    affiliateSlug: g.affiliateSlug,
+    walkAwayIf: g.walkAwayIf,
+  }))
+);
+---
+
+<BaseLayout
+  title="EspressoSizer — Home Espresso & Grinder Sizer (2026)"
+  description="Size your 2026 home espresso boiler, 64mm flat vs conical grinder, morning heat-up time, and 5-year coffee-bean TCO with live blueprint gauges."
+  jsonLd={[webAppLd, breadcrumbLd, faqLd]}
+  hideNextSteps={true}
+>
+  <!-- Editorial Magazine 2:1 Hero -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-8 pt-6 pb-8 sm:pt-10 sm:pb-10" data-track-sec="editorial-hero">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+      <!-- Left 2/3 Editorial Lead -->
+      <div class="lg:col-span-8 flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="px-2 py-0.5 font-bold uppercase tracking-wider" style="background:var(--highlight);color:var(--highlight-ink)">Issue No. 69 · Dec 2026 Spec Desk</span>
+            <span style="color:var(--sage)">● Independent Editorial — Zero Brand Sponsorship</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]" style="color:var(--ink)">
+            Size Your Home Espresso Bar <span class="marker-highlight">Before You Spend $1,500</span>
+          </h1>
+          <p class="text-sm sm:text-base leading-relaxed max-w-2xl" style="color:var(--muted)">
+            Match your daily lattes, morning heat-up tolerance, and roast density to the exact boiler architecture (ThermoJet, Brass Single Boiler, E61 HX, or Dual Boiler PID) and flat vs. conical burr diameter—with live 5-year bean &amp; filter TCO math.
+          </p>
+        </div>
+
+        <!-- Above-the-Fold Answer-First Quick Verdict Strip -->
+        <div class="editorial-sheet p-4 sm:p-5 border-l-4 space-y-2" style="border-left-color:var(--accent)">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">Live Answer-First Verdict</span>
+            <span id="hero-boiler-badge" class="font-mono text-[11px] px-2 py-0.5 rounded font-semibold" style="background:var(--sage-soft);color:var(--sage)">{defaultResult.boilerTitle}</span>
+          </div>
+          <p id="hero-verdict-headline" class="font-display text-lg sm:text-xl font-bold" style="color:var(--ink)">
+            Recommended Pairing: {defaultResult.verdictHeadline}
+          </p>
+          <p id="hero-verdict-summary" class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+            {defaultResult.verdictSummary}
+          </p>
+        </div>
+
+        <!-- 3 Popular Barista Deep-Link Chips -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-mono uppercase tracking-wider text-[11px]" style="color:var(--muted)">Presets:</span>
+          <button
+            type="button"
+            data-preset-drinks="4"
+            data-preset-milk="70"
+            data-preset-heatup="fast"
+            data-preset-budget="1200"
+            data-preset-roast="medium"
+            class="preset-chip ui-btn-secondary spring-press px-3 py-1.5 text-xs cursor-pointer"
+          >
+            4 Lattes · &lt;3 Min Heat-Up
+          </button>
+          <button
+            type="button"
+            data-preset-drinks="2"
+            data-preset-milk="10"
+            data-preset-heatup="medium"
+            data-preset-budget="1600"
+            data-preset-roast="light"
+            class="preset-chip ui-btn-secondary spring-press px-3 py-1.5 text-xs cursor-pointer"
+          >
+            Light Roast · 64mm Flat Burr
+          </button>
+          <button
+            type="button"
+            data-preset-drinks="6"
+            data-preset-milk="80"
+            data-preset-heatup="patient"
+            data-preset-budget="2500"
+            data-preset-roast="medium"
+            class="preset-chip ui-btn-secondary spring-press px-3 py-1.5 text-xs cursor-pointer"
+          >
+            6 Milk Drinks · $2,500 Dual Boiler
+          </button>
+        </div>
+      </div>
+
+      <!-- Right 1/3 Bespoke Editorial Photograph Card (0 CLS) -->
+      <aside class="lg:col-span-4 editorial-sheet overflow-hidden flex flex-col justify-between p-4 sm:p-5" style="background:#1C1917;color:#FDFBF7;border-color:#332B24">
+        <div class="flex items-center justify-between text-[11px] font-mono" style="color:#D97706">
+          <span>SUNLIT BAR SPEC PLATE</span>
+          <span>9 BAR · 200°F</span>
+        </div>
+        <figure class="my-3 space-y-2">
+          <div class="overflow-hidden rounded-lg border" style="border-color:#3B312A;background:#171311">
+            <img
+              src="/images/espresso-bar-hero.jpg"
+              alt="Warm sunlit home specialty espresso bar with brushed stainless dual-boiler machine and single-dose flat-burr grinder"
+              width="1280"
+              height="720"
+              fetchpriority="high"
+              decoding="async"
+              class="block w-full h-auto aspect-video object-cover"
+            />
+          </div>
+          <figcaption class="text-[11px] leading-snug font-mono" style="color:#B8ADA3">
+            Dual-boiler 58mm bar paired with a 64mm single-dose flat-burr grinder — calibrated for 4+ daily milk drinks.
+          </figcaption>
+        </figure>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t text-center font-mono" style="border-color:#332B24">
+          <div>
+            <div class="text-sm font-bold" style="color:#FDE68A">10</div>
+            <div class="text-[10px]" style="color:#B8ADA3">2026 Models</div>
+          </div>
+          <div>
+            <div class="text-sm font-bold" style="color:#4ADE80">SCA</div>
+            <div class="text-[10px]" style="color:#B8ADA3">18–22% EY</div>
+          </div>
+          <div>
+            <div class="text-sm font-bold" style="color:#FDFBF7">5-Yr</div>
+            <div class="text-[10px]" style="color:#B8ADA3">TCO Model</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Interactive Espresso Machine & Grinder Sizer Workbench -->
+  <section id="sizer-workbench" class="mx-auto max-w-6xl px-4 sm:px-8 pb-12" data-track-sec="sizer-workbench">
+    <div class="editorial-sheet p-5 sm:p-7 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color:var(--border)">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold" style="color:var(--ink)">Interactive Boiler &amp; Burr Sizer</h2>
+          <p class="text-xs sm:text-sm" style="color:var(--muted)">Adjust your household drink load and morning schedule—the boiler cutaway, temperature gauges, and 5-year TCO update live.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-copy-reddit" class="ui-btn-secondary spring-press px-3 py-1.5 text-xs cursor-pointer">
+            Copy r/espresso Setup Check
+          </button>
+          <button type="button" id="btn-download-png" class="ui-btn-secondary spring-press px-3 py-1.5 text-xs cursor-pointer">
+            Download 1200×630 PNG
+          </button>
+          <button type="button" id="btn-share-native" class="ui-btn-secondary spring-press px-3 py-1.5 text-xs cursor-pointer">
+            Share
+          </button>
+          <button type="button" id="btn-copy-embed" class="ui-btn-secondary spring-press px-3 py-1.5 text-xs font-mono cursor-pointer">
+            &lt;&gt; Embed
+          </button>
+        </div>
+      </div>
+
+      <div id="action-toast" class="hidden font-mono text-xs px-3 py-2 rounded" style="background:var(--sage-soft);color:var(--sage)" role="status" aria-live="polite"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        <!-- Controls Column -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Daily Drinks -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+              <label for="in-drinks" class="font-semibold" style="color:var(--ink)">Daily Espresso / Milk Drinks</label>
+              <span id="val-drinks" class="font-mono font-bold px-2 py-0.5 rounded text-xs" style="background:var(--surface-alt);color:var(--accent)">4 drinks/day</span>
+            </div>
+            <input id="in-drinks" name="drinks_per_day" type="range" min="1" max="12" step="1" value="4" class="espresso-range" />
+            <div class="flex justify-between font-mono text-[10px]" style="color:var(--muted)">
+              <span>1 solo shot</span><span>4 couple/home</span><span>12 heavy host</span>
+            </div>
+          </div>
+
+          <!-- Milk Drink Share -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+              <label for="in-milk" class="font-semibold" style="color:var(--ink)">Milk Drink Share (Lattes / Cortados)</label>
+              <span id="val-milk" class="font-mono font-bold px-2 py-0.5 rounded text-xs" style="background:var(--surface-alt);color:var(--accent)">70% milk</span>
+            </div>
+            <input id="in-milk" name="milk_share_pct" type="range" min="0" max="100" step="10" value="70" class="espresso-range" />
+            <div class="flex justify-between font-mono text-[10px]" style="color:var(--muted)">
+              <span>0% Pure Espresso</span><span>50% Mixed</span><span>100% Lattes</span>
+            </div>
+          </div>
+
+          <!-- Budget Tier -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+              <label for="in-budget" class="font-semibold" style="color:var(--ink)">Total Budget (Machine + Grinder)</label>
+              <span id="val-budget" class="font-mono font-bold px-2 py-0.5 rounded text-xs" style="background:var(--surface-alt);color:var(--accent)">$1,200</span>
+            </div>
+            <input id="in-budget" name="budget_usd" type="range" min="500" max="4000" step="100" value="1200" class="espresso-range" />
+            <div class="flex justify-between font-mono text-[10px]" style="color:var(--muted)">
+              <span>$500 entry</span><span>$1,800 sweet spot</span><span>$4,000 endgame</span>
+            </div>
+          </div>
+
+          <!-- Morning Heat-Up Tolerance -->
+          <div class="space-y-1.5">
+            <label for="in-heatup" class="block text-sm font-semibold" style="color:var(--ink)">Morning Heat-Up Tolerance</label>
+            <select id="in-heatup" name="heatup_tolerance" class="w-full rounded-lg border px-3 py-2 text-sm font-medium" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+              <option value="fast">&lt;3 min — Instant Thermoblock / ThermoJet</option>
+              <option value="medium">5–10 min — Fast-PID Brass / Active Dual Boiler</option>
+              <option value="patient">15–25 min — Classic E61 Boiler (Smart Plug OK)</option>
+            </select>
+          </div>
+
+          <!-- Roast Profile -->
+          <div class="space-y-1.5">
+            <label for="in-roast" class="block text-sm font-semibold" style="color:var(--ink)">Primary Roast Profile</label>
+            <select id="in-roast" name="roast_profile" class="w-full rounded-lg border px-3 py-2 text-sm font-medium" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+              <option value="dark">Dark / Traditional Italian (Chocolate &amp; Syrupy)</option>
+              <option value="medium" selected>Medium Specialty (Balanced Caramel &amp; Fruit)</option>
+              <option value="light">Light Single-Origin (High Clarity · 64mm+ Flat Burr)</option>
+            </select>
+          </div>
+
+          <!-- Dynamic Light Roast / Flow Control Alert -->
+          <div id="light-roast-alert" class="hidden rounded-lg border p-3 text-xs leading-relaxed" style="background:var(--highlight);color:var(--highlight-ink);border-color:var(--accent)">
+            <strong>Light-Roast Engineering Flag:</strong> <span id="light-roast-text"></span>
+          </div>
+
+          <!-- Walk Away Warning -->
+          <div class="rounded-lg border p-3 text-xs leading-relaxed" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <strong style="color:var(--ink)">When to Walk Away:</strong> <span id="out-walkaway">{defaultResult.walkAwayWarning}</span>
+          </div>
+        </div>
+
+        <!-- Reactive SVG Boiler Architecture & Results Column -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- True Reactive SVG Boiler Cutaway & Extraction Gauges -->
+          <div class="rounded-xl border p-4" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--ink)">Live Boiler Architecture &amp; Burr Blueprint</span>
+              <span id="svg-arch-pill" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded" style="background:var(--accent);color:var(--accent-ink)">THERMOBLOCK / THERMOJET</span>
+            </div>
+
+            <svg id="boiler-blueprint-svg" viewBox="0 0 640 280" width="640" height="280" class="w-full h-auto" role="img" aria-label="Interactive boiler architecture schematic, brew and steam temperature gauges, and grinder burr diameter scale">
+              <!-- Blueprint grid background -->
+              <rect x="2" y="2" width="636" height="276" rx="12" fill="#1C1917" stroke="#3B312A" stroke-width="2" />
+              <g stroke="#2C2520" stroke-width="1">
+                <line x1="20" y1="70" x2="620" y2="70" />
+                <line x1="20" y1="140" x2="620" y2="140" />
+                <line x1="20" y1="210" x2="620" y2="210" />
+                <line x1="220" y1="18" x2="220" y2="262" />
+                <line x1="430" y1="18" x2="430" y2="262" />
+              </g>
+
+              <!-- ZONE 1: Internal Boiler Cutaway (physically switches between 4 architectures) -->
+              <text x="22" y="30" font-family="monospace" font-size="11" fill="#B8ADA3">1. BOILER INTERNALS</text>
+
+              <!-- Architecture A: Thermoblock / ThermoJet Coil -->
+              <g id="arch-thermoblock">
+                <rect x="34" y="54" width="160" height="130" rx="10" fill="#26201B" stroke="#D97706" stroke-width="2.5" />
+                <path d="M54 84 H174 Q182 84 182 94 Q182 104 174 104 H54 Q46 104 46 114 Q46 124 54 124 H174 Q182 124 182 134 Q182 144 174 144 H54" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" />
+                <text x="114" y="170" text-anchor="middle" font-family="monospace" font-size="11" fill="#FDE68A">3s FLASH COIL</text>
+                <text x="114" y="212" text-anchor="middle" font-family="monospace" font-size="11" fill="#FDFBF7">Zero Standby Tank</text>
+                <text x="114" y="232" text-anchor="middle" font-family="monospace" font-size="10" fill="#4ADE80">Instant Brew ↔ Steam</text>
+              </g>
+
+              <!-- Architecture B: Single Brass Boiler -->
+              <g id="arch-single-boiler" style="display:none">
+                <rect x="58" y="52" width="112" height="132" rx="18" fill="#26201B" stroke="#D97706" stroke-width="3" />
+                <rect x="68" y="96" width="92" height="78" rx="10" fill="#B45309" fill-opacity="0.45" />
+                <path d="M84 152 Q114 126 144 152" fill="none" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" />
+                <text x="114" y="82" text-anchor="middle" font-family="monospace" font-size="10" fill="#FDE68A">400mL BRASS</text>
+                <text x="114" y="212" text-anchor="middle" font-family="monospace" font-size="11" fill="#FDFBF7">Shared Brew / Steam</text>
+                <text x="114" y="232" text-anchor="middle" font-family="monospace" font-size="10" fill="#F59E0B">~45s Steam Ramp</text>
+              </g>
+
+              <!-- Architecture C: Heat Exchanger (HX) -->
+              <g id="arch-hx" style="display:none">
+                <rect x="44" y="52" width="140" height="132" rx="22" fill="#26201B" stroke="#D97706" stroke-width="3" />
+                <rect x="54" y="64" width="120" height="108" rx="14" fill="#92400E" fill-opacity="0.35" />
+                <!-- Inner HX copper brew tube -->
+                <path d="M44 118 H78 C96 118 96 86 114 86 C132 86 132 148 150 148 H184" fill="none" stroke="#FDE68A" stroke-width="6" stroke-linecap="round" />
+                <text x="114" y="174" text-anchor="middle" font-family="monospace" font-size="10" fill="#FDE68A">1.8L STEAM + HX TUBE</text>
+                <text x="114" y="212" text-anchor="middle" font-family="monospace" font-size="11" fill="#FDFBF7">E61 Thermosyphon</text>
+                <text x="114" y="232" text-anchor="middle" font-family="monospace" font-size="10" fill="#4ADE80">Simultaneous Steam</text>
+              </g>
+
+              <!-- Architecture D: Dual Boiler PID -->
+              <g id="arch-dual-boiler" style="display:none">
+                <!-- Brew Boiler -->
+                <rect x="34" y="62" width="74" height="118" rx="14" fill="#26201B" stroke="#4ADE80" stroke-width="2.5" />
+                <rect x="42" y="84" width="58" height="88" rx="8" fill="#166534" fill-opacity="0.45" />
+                <text x="71" y="132" text-anchor="middle" font-family="monospace" font-size="10" fill="#FDFBF7">BREW</text>
+                <text x="71" y="148" text-anchor="middle" font-family="monospace" font-size="10" fill="#4ADE80">PID ±1°F</text>
+                <!-- Steam Boiler -->
+                <rect x="120" y="52" width="82" height="128" rx="14" fill="#26201B" stroke="#F59E0B" stroke-width="2.5" />
+                <rect x="128" y="96" width="66" height="76" rx="8" fill="#B45309" fill-opacity="0.5" />
+                <text x="161" y="82" text-anchor="middle" font-family="monospace" font-size="10" fill="#FDE68A">STEAM</text>
+                <text x="161" y="140" text-anchor="middle" font-family="monospace" font-size="10" fill="#FDFBF7">2.0 BAR</text>
+                <text x="118" y="212" text-anchor="middle" font-family="monospace" font-size="11" fill="#FDFBF7">Isolated Dual Boilers</text>
+                <text x="118" y="232" text-anchor="middle" font-family="monospace" font-size="10" fill="#4ADE80">Zero Recovery Lag</text>
+              </g>
+
+              <!-- ZONE 2: Brew Group & Steam Wand Temperature Gauges -->
+              <text x="238" y="30" font-family="monospace" font-size="11" fill="#B8ADA3">2. EXTRACTION GAUGES</text>
+
+              <!-- Brew Group Gauge -->
+              <circle cx="325" cy="96" r="44" fill="#26201B" stroke="#4ADE80" stroke-width="3" />
+              <path d="M294 116 A 38 38 0 1 1 356 116" fill="none" stroke="#3B312A" stroke-width="6" stroke-linecap="round" />
+              <line id="brew-needle" x1="325" y1="96" x2="325" y2="62" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round" transform="rotate(8 325 96)" />
+              <circle cx="325" cy="96" r="5" fill="#FDFBF7" />
+              <text id="svg-brew-temp" x="325" y="124" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#FDFBF7">200°F</text>
+              <text x="325" y="156" text-anchor="middle" font-family="monospace" font-size="10" fill="#B8ADA3">BREW GROUP (9 BAR)</text>
+
+              <!-- Steam Wand Gauge -->
+              <circle cx="325" cy="212" r="38" fill="#26201B" stroke="#F59E0B" stroke-width="3" />
+              <line id="steam-needle" x1="325" y1="212" x2="325" y2="182" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" transform="rotate(24 325 212)" />
+              <circle cx="325" cy="212" r="4.5" fill="#FDFBF7" />
+              <text id="svg-steam-temp" x="325" y="236" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#FDE68A">265°F</text>
+              <text x="325" y="264" text-anchor="middle" font-family="monospace" font-size="10" fill="#B8ADA3">STEAM WAND</text>
+
+              <!-- ZONE 3: Grinder Burr Diameter Graphic (physically scales radius) -->
+              <text x="448" y="30" font-family="monospace" font-size="11" fill="#B8ADA3">3. BURR DIAMETER</text>
+              <circle cx="534" cy="126" r="68" fill="#26201B" stroke="#3B312A" stroke-width="2" />
+              <circle id="svg-burr-outer" cx="534" cy="126" r="48" fill="none" stroke="#D97706" stroke-width="10" stroke-dasharray="10 6" />
+              <circle id="svg-burr-inner" cx="534" cy="126" r="24" fill="#1C1917" stroke="#FDE68A" stroke-width="2" />
+              <text id="svg-burr-mm" x="534" y="131" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#FDFBF7">64mm</text>
+              <text id="svg-burr-sub" x="534" y="214" text-anchor="middle" font-family="monospace" font-size="11" fill="#FDE68A">FLAT BURR TARGET</text>
+              <text id="svg-circuit-w" x="534" y="236" text-anchor="middle" font-family="monospace" font-size="10" fill="#4ADE80">1,810W · 15A/20A</text>
+            </svg>
+          </div>
+
+          <!-- Primary Machine + Grinder Recommendation Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-xl border p-4 space-y-2" style="background:var(--surface);border-color:var(--border)">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span style="color:var(--accent)">PRIMARY MACHINE</span>
+                <span id="out-machine-tier" style="color:var(--muted)">{defaultResult.machine.msrpTier}</span>
+              </div>
+              <h3 id="out-machine-name" class="font-display text-lg font-bold" style="color:var(--ink)">{defaultResult.machine.name}</h3>
+              <p id="out-machine-meta" class="text-xs font-mono" style="color:var(--muted)">
+                {defaultResult.machine.heatupDisplay} · {defaultResult.machine.portafilterMm}mm · {defaultResult.machine.boilerLabel}
+              </p>
+              <a id="out-machine-cta" href={`/api/go?p=${defaultResult.machine.affiliateSlug}`} target="_blank" rel="sponsored nofollow noopener" class="ui-btn-primary inline-flex items-center justify-center w-full py-2 px-3 text-xs">
+                Check Current Price on Amazon →
+              </a>
+            </div>
+
+            <div class="rounded-xl border p-4 space-y-2" style="background:var(--surface);border-color:var(--border)">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span style="color:var(--sage)">PAIRED GRINDER</span>
+                <span id="out-grinder-tier" style="color:var(--muted)">{defaultResult.grinder.msrpTier}</span>
+              </div>
+              <h3 id="out-grinder-name" class="font-display text-lg font-bold" style="color:var(--ink)">{defaultResult.grinder.name}</h3>
+              <p id="out-grinder-meta" class="text-xs font-mono" style="color:var(--muted)">
+                {defaultResult.grinder.burrType}
+              </p>
+              <a id="out-grinder-cta" href={`/api/go?p=${defaultResult.grinder.affiliateSlug}`} target="_blank" rel="sponsored nofollow noopener" class="ui-btn-secondary inline-flex items-center justify-center w-full py-2 px-3 text-xs">
+                Check Grinder on Amazon →
+              </a>
+            </div>
+          </div>
+
+          <!-- 5-Year Coffee-Bean & Filter TCO Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-lg border p-3" style="background:var(--surface);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">5-Yr Beans + Filters</div>
+              <div id="out-5yr-consumables" class="font-display text-lg font-bold mt-0.5" style="color:var(--ink)">
+                ${(defaultResult.fiveYearBeansUsd + defaultResult.fiveYearFiltersUsd).toLocaleString()}
+              </div>
+            </div>
+            <div class="rounded-lg border p-3" style="background:var(--surface);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">5-Yr All-In TCO</div>
+              <div id="out-5yr-total" class="font-display text-lg font-bold mt-0.5" style="color:var(--ink)">
+                ${defaultResult.fiveYearTotalUsd.toLocaleString()}
+              </div>
+            </div>
+            <div class="rounded-lg border p-3" style="background:var(--surface);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Cost / Home Drink</div>
+              <div id="out-cost-drink" class="font-display text-lg font-bold mt-0.5" style="color:var(--accent)">
+                ${defaultResult.costPerDrinkUsd.toFixed(2)}
+              </div>
+            </div>
+            <div class="rounded-lg border p-3" style="background:var(--sage-soft);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--sage)">5-Yr Café Savings</div>
+              <div id="out-5yr-savings" class="font-display text-lg font-bold mt-0.5" style="color:var(--sage)">
+                ${defaultResult.fiveYearSavingsUsd.toLocaleString()}
+              </div>
+            </div>
+          </div>
+          <p id="out-circuit-note" class="font-mono text-[11px]" style="color:var(--muted)">
+            ⚡ {defaultResult.circuitNote}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2026 Verified 10-Model Spec Ledger -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-8 pb-12 space-y-5" data-track-sec="spec-ledger">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider" style="color:var(--accent)">Canonical 2026 Dataset</p>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold" style="color:var(--ink)">10 Verified Espresso Machines &amp; Grinders</h2>
+      </div>
+      <a href="/compare/" class="editorial-link text-sm font-semibold">View All 12 Head-to-Head Matchups →</a>
+    </div>
+
+    <div class="editorial-sheet overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+        <thead>
+          <tr class="border-b font-mono text-[11px] uppercase" style="border-color:var(--border);background:var(--surface-alt);color:var(--muted)">
+            <th class="py-3 px-4">Model</th>
+            <th class="py-3 px-3">Boiler / Burr</th>
+            <th class="py-3 px-3">Heat-Up</th>
+            <th class="py-3 px-3">PF / PID</th>
+            <th class="py-3 px-3">MSRP Tier</th>
+            <th class="py-3 px-4 text-right">Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ESPRESSO_GEAR.map((item) => (
+            <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+              <td class="py-3 px-4 font-semibold" style="color:var(--ink)">
+                <div>{item.name}</div>
+                <div class="text-[11px] font-normal" style="color:var(--muted)">{item.bestFor}</div>
+              </td>
+              <td class="py-3 px-3 font-mono text-xs" style="color:var(--ink)">{item.boilerLabel}</td>
+              <td class="py-3 px-3 font-mono text-xs whitespace-nowrap" style="color:var(--muted)">{item.heatupDisplay}</td>
+              <td class="py-3 px-3 font-mono text-xs whitespace-nowrap" style="color:var(--muted)">
+                {item.portafilterMm ? `${item.portafilterMm}mm · ${item.hasPid ? 'PID' : 'T-Stat'}` : `${item.burrMm}mm`}
+              </td>
+              <td class="py-3 px-3 font-mono text-xs whitespace-nowrap" style="color:var(--accent)">{item.msrpTier}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <a href={`/api/go?p=${item.affiliateSlug}`} target="_blank" rel="sponsored nofollow noopener" class="editorial-link text-xs font-semibold">
+                  Check →
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-[11px]" style="color:var(--muted)">
+      FTC Disclosure: Outbound retailer links use Amazon Associates US (<code class="font-mono">/api/go</code>) and earn a small commission at zero extra cost to you. Prices fluctuate; MSRP tiers reflect verified 2026 retail ranges.
+    </p>
+  </section>
+
+  <!-- Editorial Guides & Matchups Grid -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-8 pb-12 grid grid-cols-1 lg:grid-cols-2 gap-6" data-track-sec="editorial-hubs">
+    <div class="editorial-sheet p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border)">
+        <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Head-to-Head Matchups (12)</h2>
+        <a href="/compare/" class="editorial-link text-xs font-semibold">All 12 →</a>
+      </div>
+      <ul class="space-y-3 text-sm">
+        {COMPARISONS.slice(0, 6).map((c) => (
+          <li class="flex items-start justify-between gap-3">
+            <a href={`/compare/${c.slug}/`} class="editorial-link font-semibold">{c.title}</a>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded shrink-0" style="background:var(--surface-alt);color:var(--muted)">VS</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="editorial-sheet p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border)">
+        <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Home-Barista Setup Blueprints (10)</h2>
+        <a href="/setups/" class="editorial-link text-xs font-semibold">All 10 →</a>
+      </div>
+      <ul class="space-y-3 text-sm">
+        {SETUPS.slice(0, 6).map((s) => (
+          <li class="flex items-start justify-between gap-3">
+            <a href={`/setups/${s.slug}/`} class="editorial-link font-semibold">{s.title}</a>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded shrink-0" style="background:var(--sage-soft);color:var(--sage)">{s.badge}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- E-E-A-T Standards, Water/Electrical Safety & FAQs -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-8 pb-14 space-y-6" data-track-sec="eeat-standards">
+    <div class="editorial-sheet p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Standards, Water Hardness &amp; 15A–20A Safety</h2>
+        <span class="font-mono text-[11px]" style="color:var(--sage)">Machine &amp; Boiler Specs Verified: Dec 2026</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed" style="color:var(--muted)">
+        <div class="p-3.5 rounded-lg border space-y-1.5" style="border-color:var(--border);background:var(--surface-alt)">
+          <a href="https://sca.coffee/research/coffee-standards" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold block">
+            SCA Water &amp; Brewing Standards ↗
+          </a>
+          <p>Target 18–22% extraction yield at 196°F–204°F and 40–75 ppm calcium hardness so boilers never scale and shots stay sweet.</p>
+        </div>
+        <div class="p-3.5 rounded-lg border space-y-1.5" style="border-color:var(--border);background:var(--surface-alt)">
+          <a href="https://www.ul.com/" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold block">
+            UL 1082 Household Coffee Makers ↗
+          </a>
+          <p>120V home espresso machines draw 1,200W–1,700W. Keep toasters and kettles off the same 15A (1,800W) breaker or use a 20A GFI.</p>
+        </div>
+        <div class="p-3.5 rounded-lg border space-y-1.5" style="border-color:var(--border);background:var(--surface-alt)">
+          <a href="https://www.nsf.org/" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold block">
+            NSF Water Filtration Standards ↗
+          </a>
+          <p>Replace ion-exchange softening cartridges every 60 days. Hard tap water voids boiler warranties; pure distilled water corrodes probes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="editorial-sheet p-6 space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Frequently Asked Sizing Questions</h2>
+      <div class="divide-y" style="border-color:var(--border)">
+        {homeFaqs.map((f) => (
+          <details class="py-3 group">
+            <summary class="cursor-pointer font-semibold text-sm flex items-center justify-between gap-2" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono text-xs" style="color:var(--accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Client Sizer Script -->
+  <script type="application/json" id="espresso-gear-data" set:html={clientGearJson}></script>
+  <script>
+    import { safeCopyText } from '../lib/checkout-client';
+
+    interface ClientGear {
+      id: string;
+      name: string;
+      shortName: string;
+      category: string;
+      boilerType: string;
+      boilerLabel: string;
+      heatupMin: number;
+      heatupDisplay: string;
+      portafilterMm: number | null;
+      burrMm: number | null;
+      burrType: string;
+      hasPid: boolean;
+      msrpTier: string;
+      budgetFloorUsd: number;
+      budgetCeilingUsd: number;
+      wattageW: number;
+      affiliateSlug: string;
+      walkAwayIf: string[];
+    }
+
+    const rawEl = document.getElementById('espresso-gear-data');
+    const gearList: ClientGear[] = rawEl ? JSON.parse(rawEl.textContent || '[]') : [];
+    const byId: Record<string, ClientGear> = Object.fromEntries(gearList.map((g) => [g.id, g]));
+
+    const inDrinks = document.getElementById('in-drinks') as HTMLInputElement | null;
+    const inMilk = document.getElementById('in-milk') as HTMLInputElement | null;
+    const inBudget = document.getElementById('in-budget') as HTMLInputElement | null;
+    const inHeatup = document.getElementById('in-heatup') as HTMLSelectElement | null;
+    const inRoast = document.getElementById('in-roast') as HTMLSelectElement | null;
+    const toastEl = document.getElementById('action-toast');
+
+    let latestSummary: any = null;
+
+    function showToast(msg: string) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      window.setTimeout(() => toastEl.classList.add('hidden'), 3200);
+    }
+
+    function compute() {
+      const drinksPerDay = Math.max(1, Math.min(12, Number(inDrinks?.value || 4)));
+      const milkSharePct = Math.max(0, Math.min(100, Number(inMilk?.value || 70)));
+      const budgetUsd = Math.max(500, Math.min(4000, Number(inBudget?.value || 1200)));
+      const heatup = (inHeatup?.value || 'fast') as 'fast' | 'medium' | 'patient';
+      const roast = (inRoast?.value || 'medium') as 'dark' | 'medium' | 'light';
+
+      const dailyMilkDrinks = Math.round((drinksPerDay * milkSharePct) / 100);
+      const needsHighSteam = dailyMilkDrinks >= 3 || (drinksPerDay >= 5 && milkSharePct >= 40);
+
+      let arch: 'thermoblock' | 'single-boiler' | 'hx' | 'dual-boiler' = 'thermoblock';
+      let boilerTitle = 'Instant ThermoJet / Thermoblock (<3 min)';
+      let machine = byId['breville-bambino-plus'];
+
+      if (heatup === 'fast' && budgetUsd < 1800) {
+        arch = 'thermoblock';
+        boilerTitle = 'Instant ThermoJet / Thermoblock (<3 min)';
+        machine = budgetUsd <= 750 && roast !== 'light' ? byId['ninja-luxe-cafe'] : byId['breville-bambino-plus'];
+      } else if (budgetUsd >= 3200 && heatup === 'patient') {
+        arch = 'dual-boiler';
+        boilerTitle = 'E61 Dual Boiler PID + Flow Control';
+        machine = byId['lelit-bianca-v3'];
+      } else if (budgetUsd >= 1950 && (needsHighSteam || roast === 'light' || heatup === 'medium')) {
+        arch = 'dual-boiler';
+        boilerTitle = 'Dual Boiler PID (Simultaneous Brew + Steam)';
+        machine = heatup === 'patient' && budgetUsd >= 3100 ? byId['lelit-bianca-v3'] : byId['breville-dual-boiler'];
+      } else if (budgetUsd >= 1900 && heatup === 'patient' && milkSharePct >= 50) {
+        arch = 'hx';
+        boilerTitle = 'E61 Heat Exchanger (Brew-Priority PID)';
+        machine = byId['lelit-mara-x'];
+      } else if (budgetUsd >= 1350 && !needsHighSteam) {
+        arch = 'single-boiler';
+        boilerTitle = 'PID Brass Single Boiler (58mm)';
+        machine = byId['profitec-go'];
+      } else if (budgetUsd >= 900 && heatup !== 'fast' && dailyMilkDrinks <= 2) {
+        arch = 'single-boiler';
+        boilerTitle = 'Lead-Free Brass Single Boiler (58mm)';
+        machine = budgetUsd >= 1300 ? byId['profitec-go'] : byId['gaggia-classic-e24'];
+      }
+
+      const grinder =
+        roast === 'light'
+          ? byId['df64-gen-2']
+          : roast === 'dark' && budgetUsd >= 1800
+            ? byId['niche-zero']
+            : byId['df64-gen-2'];
+
+      const burrMm = roast === 'light' && budgetUsd >= 3200 ? 83 : machine.burrMm === 40 && budgetUsd < 950 ? 54 : 64;
+      const brewTempF = roast === 'light' ? 203 : roast === 'dark' ? 196 : 200;
+      const steamTempF = arch === 'dual-boiler' ? 270 : arch === 'hx' ? 264 : 265;
+
+      const totalDrinks5Yr = drinksPerDay * 365 * 5;
+      const beans5Yr = Math.round(totalDrinks5Yr * 18 * 0.044);
+      const filters5Yr = 225;
+      const equipMid =
+        machine.burrMm !== null
+          ? Math.round((machine.budgetFloorUsd + machine.budgetCeilingUsd) / 2)
+          : Math.round(
+              (machine.budgetFloorUsd + machine.budgetCeilingUsd) / 2 +
+                (grinder.budgetFloorUsd + grinder.budgetCeilingUsd) / 2
+            );
+      const total5Yr = beans5Yr + filters5Yr + equipMid;
+      const cafeDrink = milkSharePct >= 50 ? 6.25 : 4.25;
+      const savings5Yr = Math.max(0, Math.round(totalDrinks5Yr * cafeDrink) - total5Yr);
+      const costPerDrink = total5Yr / totalDrinks5Yr;
+      const circuitW = machine.wattageW + (machine.burrMm === null ? grinder.wattageW : 0);
+
+      // Update label badges
+      const setText = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setText('val-drinks', `${drinksPerDay} drinks/day`);
+      setText('val-milk', `${milkSharePct}% milk`);
+      setText('val-budget', `$${budgetUsd.toLocaleString()}`);
+
+      const verdictHeadline = `${machine.shortName} + ${machine.burrMm ? 'Built-In Burr' : grinder.shortName}`;
+      setText('hero-boiler-badge', boilerTitle);
+      setText('hero-verdict-headline', `Recommended Pairing: ${verdictHeadline}`);
+      setText(
+        'hero-verdict-summary',
+        `For ${drinksPerDay} drinks/day (${milkSharePct}% milk, ${roast} roast) on a $${budgetUsd.toLocaleString()} budget, ${boilerTitle} matches your morning heat-up and steam throughput.`
+      );
+
+      // Light roast alert
+      const lrBox = document.getElementById('light-roast-alert');
+      const lrTxt = document.getElementById('light-roast-text');
+      if (lrBox && lrTxt) {
+        if (roast === 'light') {
+          lrBox.classList.remove('hidden');
+          lrTxt.textContent =
+            'Light single-origin beans need a 64mm+ flat-burr grinder (DF64 Gen 2) and 202°F–205°F adjustable PID or manual flow control to avoid sour under-extraction.';
+        } else {
+          lrBox.classList.add('hidden');
+        }
+      }
+
+      setText('out-walkaway', machine.walkAwayIf[0] || 'Always use 40–75 ppm softened water to protect the boiler.');
+      setText('out-machine-name', machine.name);
+      setText('out-machine-tier', machine.msrpTier);
+      setText('out-machine-meta', `${machine.heatupDisplay} · ${machine.portafilterMm || 58}mm · ${machine.boilerLabel}`);
+      const mCta = document.getElementById('out-machine-cta') as HTMLAnchorElement | null;
+      if (mCta) mCta.href = `/api/go?p=${machine.affiliateSlug}`;
+
+      setText('out-grinder-name', grinder.name);
+      setText('out-grinder-tier', grinder.msrpTier);
+      setText('out-grinder-meta', grinder.burrType);
+      const gCta = document.getElementById('out-grinder-cta') as HTMLAnchorElement | null;
+      if (gCta) gCta.href = `/api/go?p=${grinder.affiliateSlug}`;
+
+      setText('out-5yr-consumables', `$${(beans5Yr + filters5Yr).toLocaleString()}`);
+      setText('out-5yr-total', `$${total5Yr.toLocaleString()}`);
+      setText('out-cost-drink', `$${costPerDrink.toFixed(2)}`);
+      setText('out-5yr-savings', `$${savings5Yr.toLocaleString()}`);
+      setText(
+        'out-circuit-note',
+        circuitW > 1750
+          ? `⚡ ${circuitW.toLocaleString()}W combined peak — keep toasters/kettles off this 15A (1,800W) circuit; 20A GFI ideal.`
+          : `⚡ ${circuitW.toLocaleString()}W combined peak — safe on a standard UL 1082 15A (1,800W) kitchen circuit.`
+      );
+
+      // Reactive SVG Boiler Architecture Cutaway Switch
+      ['thermoblock', 'single-boiler', 'hx', 'dual-boiler'].forEach((k) => {
+        const g = document.getElementById(`arch-${k}`);
+        if (g) g.style.display = k === arch ? 'inline' : 'none';
+      });
+      const archLabels: Record<string, string> = {
+        thermoblock: 'THERMOBLOCK / THERMOJET',
+        'single-boiler': 'SINGLE BRASS BOILER',
+        hx: 'E61 HEAT EXCHANGER (HX)',
+        'dual-boiler': 'DUAL BOILER PID',
+      };
+      setText('svg-arch-pill', archLabels[arch]);
+
+      // Reactive SVG Gauge Needles & Readouts
+      const brewAngle = (brewTempF - 198) * 9;
+      const steamAngle = (steamTempF - 258) * 3.5;
+      const brewNeedle = document.getElementById('brew-needle');
+      const steamNeedle = document.getElementById('steam-needle');
+      if (brewNeedle) brewNeedle.setAttribute('transform', `rotate(${brewAngle} 325 96)`);
+      if (steamNeedle) steamNeedle.setAttribute('transform', `rotate(${steamAngle} 325 212)`);
+      setText('svg-brew-temp', `${brewTempF}°F`);
+      setText('svg-steam-temp', `${steamTempF}°F`);
+
+      // Reactive SVG Burr Diameter Scale
+      const burrOuter = document.getElementById('svg-burr-outer');
+      const burrInner = document.getElementById('svg-burr-inner');
+      const outerR = burrMm === 83 ? 58 : burrMm === 64 ? 48 : 37;
+      const innerR = burrMm === 83 ? 29 : burrMm === 64 ? 24 : 18;
+      if (burrOuter) burrOuter.setAttribute('r', String(outerR));
+      if (burrInner) burrInner.setAttribute('r', String(innerR));
+      setText('svg-burr-mm', `${burrMm}mm`);
+      setText('svg-burr-sub', burrMm === 54 ? 'ENTRY / CONICAL CLASS' : `${burrMm}MM FLAT BURR TARGET`);
+      setText('svg-circuit-w', `${circuitW.toLocaleString()}W · ${circuitW > 1750 ? '20A IDEAL' : '15A SAFE'}`);
+
+      latestSummary = {
+        drinksPerDay,
+        milkSharePct,
+        heatup,
+        budgetUsd,
+        roast,
+        boilerTitle,
+        verdictHeadline,
+        machineName: machine.name,
+        grinderName: grinder.name,
+        burrMm,
+        brewTempF,
+        steamTempF,
+        total5Yr,
+        savings5Yr,
+        costPerDrink,
+      };
+    }
+
+    // Apply URL query parameters on load
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('drinks') && inDrinks) inDrinks.value = String(Math.max(1, Math.min(12, Number(sp.get('drinks')))));
+      if (sp.get('milk') && inMilk) inMilk.value = String(Math.max(0, Math.min(100, Number(sp.get('milk')))));
+      if (sp.get('budget') && inBudget) inBudget.value = String(Math.max(500, Math.min(4000, Number(sp.get('budget')))));
+      if (sp.get('heatup') && inHeatup && ['fast', 'medium', 'patient'].includes(sp.get('heatup')!)) {
+        inHeatup.value = sp.get('heatup')!;
+      }
+      if (sp.get('roast') && inRoast && ['dark', 'medium', 'light'].includes(sp.get('roast')!)) {
+        inRoast.value = sp.get('roast')!;
+      }
+    } catch {}
+
+    [inDrinks, inMilk, inBudget, inHeatup, inRoast].forEach((el) => {
+      el?.addEventListener('input', compute);
+      el?.addEventListener('change', compute);
+    });
+
+    // Preset Chips
+    document.querySelectorAll('.preset-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = btn as HTMLElement;
+        if (inDrinks && el.dataset.presetDrinks) inDrinks.value = el.dataset.presetDrinks;
+        if (inMilk && el.dataset.presetMilk) inMilk.value = el.dataset.presetMilk;
+        if (inHeatup && el.dataset.presetHeatup) inHeatup.value = el.dataset.presetHeatup;
+        if (inBudget && el.dataset.presetBudget) inBudget.value = el.dataset.presetBudget;
+        if (inRoast && el.dataset.presetRoast) inRoast.value = el.dataset.presetRoast;
+        compute();
+        document.getElementById('sizer-workbench')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // 1-Click Copy r/espresso Setup Check
+    document.getElementById('btn-copy-reddit')?.addEventListener('click', async () => {
+      if (!latestSummary) return;
+      const text = [
+        `**Home Espresso Setup Check (via EspressoSizer.com)**`,
+        `- Daily Load: ${latestSummary.drinksPerDay} drinks/day (${latestSummary.milkSharePct}% milk)`,
+        `- Heat-Up Tolerance: ${latestSummary.heatup} | Roast: ${latestSummary.roast}`,
+        `- Total Budget: $${latestSummary.budgetUsd.toLocaleString()}`,
+        `- Sized Architecture: ${latestSummary.boilerTitle}`,
+        `- Target Pairing: **${latestSummary.machineName}** + **${latestSummary.grinderName}** (${latestSummary.burrMm}mm burr class)`,
+        `- Brew / Steam Targets: ${latestSummary.brewTempF}°F / ${latestSummary.steamTempF}°F`,
+        `- 5-Year All-In TCO: $${latestSummary.total5Yr.toLocaleString()} ($${latestSummary.costPerDrink.toFixed(2)}/drink)`,
+        ``,
+        `Would r/espresso change anything about this machine + grinder split?`,
+      ].join('\n');
+      const ok = await safeCopyText(text);
+      showToast(ok ? 'Copied r/espresso setup check to clipboard!' : 'Copy blocked—select and copy manually.');
+    });
+
+    // 1-Click <> Embed Snippet
+    document.getElementById('btn-copy-embed')?.addEventListener('click', async () => {
+      if (!latestSummary) return;
+      const q = `?drinks=${latestSummary.drinksPerDay}&milk=${latestSummary.milkSharePct}&heatup=${latestSummary.heatup}&budget=${latestSummary.budgetUsd}&roast=${latestSummary.roast}&embed=1`;
+      const snippet = `<iframe src="https://espressosizer.com/${q}" width="100%" height="760" style="border:1px solid #E5DDD0;border-radius:12px" loading="lazy" title="EspressoSizer Interactive Calculator"></iframe>`;
+      const ok = await safeCopyText(snippet);
+      showToast(ok ? 'Copied parameterized <> Embed iframe snippet!' : 'Copy blocked by browser.');
+    });
+
+    // Native Web Share API
+    document.getElementById('btn-share-native')?.addEventListener('click', async () => {
+      if (!latestSummary) return;
+      const shareUrl = `https://espressosizer.com/?drinks=${latestSummary.drinksPerDay}&milk=${latestSummary.milkSharePct}&heatup=${latestSummary.heatup}&budget=${latestSummary.budgetUsd}&roast=${latestSummary.roast}`;
+      const shareData = {
+        title: `EspressoSizer Blueprint: ${latestSummary.verdictHeadline}`,
+        text: `Sized my home espresso bar: ${latestSummary.verdictHeadline} (${latestSummary.boilerTitle}, $${latestSummary.costPerDrink.toFixed(2)}/drink).`,
+        url: shareUrl,
+      };
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share(shareData);
+          showToast('Shared setup blueprint!');
+          return;
+        } catch {}
+      }
+      const ok = await safeCopyText(`${shareData.text} ${shareUrl}`);
+      showToast(ok ? 'Share link copied to clipboard!' : 'Could not open share dialog.');
+    });
+
+    // 1-Click 1200x630 Shareable Blueprint PNG Download
+    document.getElementById('btn-download-png')?.addEventListener('click', () => {
+      if (!latestSummary) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#FDFBF7';
+      ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#E5DDD0';
+      ctx.lineWidth = 3;
+      ctx.fillRect(36, 36, 1128, 558);
+      ctx.strokeRect(36, 36, 1128, 558);
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillRect(76, 76, 310, 38);
+      ctx.fillStyle = '#1C1917';
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText('ESPRESSOSIZER.COM · 2026 SPEC', 92, 101);
+
+      ctx.fillStyle = '#1C1917';
+      ctx.font = 'bold 46px Georgia, serif';
+      ctx.fillText(latestSummary.verdictHeadline.slice(0, 34), 76, 180);
+
+      ctx.fillStyle = '#B45309';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(latestSummary.boilerTitle, 76, 230);
+
+      ctx.fillStyle = '#57534E';
+      ctx.font = '22px monospace';
+      ctx.fillText(`Load: ${latestSummary.drinksPerDay} drinks/day (${latestSummary.milkSharePct}% milk) · ${latestSummary.roast.toUpperCase()} ROAST`, 76, 290);
+      ctx.fillText(`Temps: ${latestSummary.brewTempF}°F Brew / ${latestSummary.steamTempF}°F Steam · ${latestSummary.burrMm}mm Burr Target`, 76, 330);
+      ctx.fillText(`Budget: $${latestSummary.budgetUsd.toLocaleString()} · 5-Yr TCO: $${latestSummary.total5Yr.toLocaleString()} ($${latestSummary.costPerDrink.toFixed(2)}/drink)`, 76, 370);
+
+      ctx.fillStyle = '#1C1917';
+      ctx.fillRect(76, 425, 1048, 120);
+      ctx.fillStyle = '#4ADE80';
+      ctx.font = 'bold 28px monospace';
+      ctx.fillText(`ESTIMATED 5-YEAR CAFÉ SAVINGS: $${latestSummary.savings5Yr.toLocaleString()}`, 108, 480);
+      ctx.fillStyle = '#FDFBF7';
+      ctx.font = '18px monospace';
+      ctx.fillText('SCA Water Target: 40–75 ppm · Independent Editorial · espressosizer.com', 108, 520);
+
+      const a = document.createElement('a');
+      a.download = `espressosizer-${latestSummary.drinksPerDay}drinks-${latestSummary.budgetUsd}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('Downloaded 1200×630 EspressoSizer Blueprint PNG!');
+    });
+
+    compute();
+  </script>
+</BaseLayout>

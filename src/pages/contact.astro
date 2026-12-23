@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const contactEmail = 'es@espressosizer.com';
+
+const contactLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact & Spec Corrections — ${SITE.name}`,
+  url: `${SITE.url}/contact/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    email: contactEmail,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'technical support and spec corrections',
+      email: contactEmail,
+      availableLanguage: ['English'],
+    },
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+  ],
+};
+---
+<BaseLayout
+  title="Contact & Spec Corrections — EspressoSizer"
+  description="Report espresso machine or grinder spec updates to EspressoSizer. 72-hour correction SLA, zero brand sponsorship, and SCA/UL/NSF references."
+  jsonLd={[contactLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-12 sm:px-8 space-y-8" data-track-sec="contact-main">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <div class="inline-flex items-center gap-2 font-mono text-xs px-2.5 py-1 rounded" style="background:var(--sage-soft);color:var(--sage)">
+        <span>●</span>
+        <span>72-Hour Spec Correction SLA · Independent Editorial — Zero Brand Sponsorship</span>
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Contact &amp; Machine Spec Corrections
+      </h1>
+      <p class="text-base leading-relaxed" style="color:var(--muted)">
+        Spotted a revised boiler volume, factory 9-bar OPV change, 64mm flat vs 63mm conical burr update, or 120V/15A wattage change on a home espresso machine or grinder? Send the primary technical sheet to our editorial desk and we verify and patch the live sizer dataset within 72 hours.
+      </p>
+    </header>
+
+    <section class="editorial-sheet p-6 space-y-4" data-track-sec="contact-email-card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] uppercase tracking-wider" style="color:var(--muted)">Editorial &amp; Spec Desk Email</p>
+          <a href={`mailto:${contactEmail}`} class="font-mono text-lg sm:text-xl font-bold editorial-link break-all">
+            {contactEmail}
+          </a>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="copy-contact-email-btn"
+            data-email={contactEmail}
+            class="ui-btn-secondary spring-press px-3.5 py-2 text-xs font-mono font-semibold cursor-pointer"
+          >
+            Copy Email
+          </button>
+          <a
+            href={`mailto:${contactEmail}?subject=EspressoSizer%20Spec%20Correction`}
+            class="ui-btn-secondary spring-press px-3.5 py-2 text-xs font-mono font-semibold"
+          >
+            Open Mail App →
+          </a>
+        </div>
+      </div>
+      <p id="copy-contact-status" class="font-mono text-xs min-h-[1rem]" style="color:var(--sage)" aria-live="polite"></p>
+      <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t text-xs" style="border-color:var(--border)">
+        <div class="space-y-1">
+          <p class="font-mono uppercase tracking-wider" style="color:var(--muted)">Correction SLA</p>
+          <p class="font-semibold" style="color:var(--ink)">72-Hour Verification</p>
+          <p style="color:var(--muted)">Hardware specs verified against OEM manuals &amp; UL 1082 data sheets.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="font-mono uppercase tracking-wider" style="color:var(--muted)">Editorial Policy</p>
+          <p class="font-semibold" style="color:var(--ink)">Zero Brand Sponsorship</p>
+          <p style="color:var(--muted)">Zero paid placements, zero sponsored rankings, zero PR embargoes.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="font-mono uppercase tracking-wider" style="color:var(--muted)">New Machine Requests</p>
+          <p class="font-semibold" style="color:var(--ink)">Include Boiler &amp; Watts</p>
+          <p style="color:var(--muted)">Send model name, boiler capacity (mL), portafilter (54mm/58mm), and 120V draw.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-sheet p-6 space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Spec Correction SLA &amp; Evidence Matrix</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        Every correction submitted to <a href={`mailto:${contactEmail}`} class="editorial-link font-semibold">{contactEmail}</a> is triaged by safety impact first, then cross-checked against manufacturer schematics before updating the <a href="/" class="editorial-link font-semibold">Espresso Sizer</a> and our <a href="/compare/" class="editorial-link font-semibold">head-to-head comparisons</a>:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 pr-4">Correction Type</th>
+              <th class="py-2.5 pr-4">Required Verification Proof</th>
+              <th class="py-2.5 pr-4">Target SLA</th>
+              <th class="py-2.5">Affected Pages</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border);color:var(--muted)">
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold" style="color:var(--ink)">120V / 15A–20A Electrical Load</td>
+              <td class="py-2.5 pr-4">UL 1082 nameplate photo or OEM wattage spec (1,200W–1,800W)</td>
+              <td class="py-2.5 pr-4 font-mono" style="color:var(--sage)">24 Hours</td>
+              <td class="py-2.5">Sizer &amp; Safety Notes</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold" style="color:var(--ink)">Boiler / PID / OPV Revision</td>
+              <td class="py-2.5 pr-4">OEM manual PDF, brass vs aluminum revision note, or 9-bar OPV spec</td>
+              <td class="py-2.5 pr-4 font-mono" style="color:var(--sage)">48 Hours</td>
+              <td class="py-2.5"><a href="/compare/" class="editorial-link">Compare Matrix</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold" style="color:var(--ink)">Grinder Burr &amp; Retention Data</td>
+              <td class="py-2.5 pr-4">Burr diameter (54mm / 64mm / 83mm), RPM, and single-dose retention (g)</td>
+              <td class="py-2.5 pr-4 font-mono" style="color:var(--sage)">72 Hours</td>
+              <td class="py-2.5"><a href="/setups/" class="editorial-link">Setup Guides</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold" style="color:var(--ink)">New Machine or Grinder Entry</td>
+              <td class="py-2.5 pr-4">Retail US street price ($), heat-up minutes, and under-cabinet height (in)</td>
+              <td class="py-2.5 pr-4 font-mono" style="color:var(--sage)">72 Hours</td>
+              <td class="py-2.5"><a href="/" class="editorial-link">Interactive Sizer</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="editorial-sheet p-6 space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">What to Include in a Spec Correction</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        To keep our boiler heat-up curves, 58mm vs 54mm accessory compatibility, and <a href="/setups/home-espresso-water-hardness-descaling/" class="editorial-link font-semibold">water hardness descaling intervals</a> accurate, include a direct link to the OEM manual, exploded parts diagram, or UL/ETL listing:
+      </p>
+      <ul class="list-disc pl-5 space-y-2 text-sm" style="color:var(--muted)">
+        <li><strong style="color:var(--ink)">Boiler &amp; Thermal Revisions:</strong> Brass vs aluminum boiler changes (for example, the Gaggia Classic E24 brass boiler upgrade), PID temperature ranges (195°F–205°F), or measured steam-ready recovery times in seconds.</li>
+        <li><strong style="color:var(--ink)">Grinder Burr &amp; Retention Updates:</strong> 64mm flat vs 63mm conical burr swaps, plasma ionizer revisions, or measured single-dose retention in tenths of a gram (0.1g–0.3g).</li>
+        <li><strong style="color:var(--ink)">Electrical &amp; Countertop Footprint:</strong> Measured 120V amperage draw (10A–15A), total height under 18-inch US kitchen cabinets with bean hopper installed, and top-fill water reservoir clearance.</li>
+      </ul>
+    </section>
+
+    <section class="editorial-sheet p-6 space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Authoritative Standards Used for Verification</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        All submitted corrections are cross-checked against independent coffee chemistry, electrical safety, and water filtration standards documented in our <a href="/about/" class="editorial-link font-semibold">sizing methodology</a>:
+      </p>
+      <ul class="space-y-3 text-sm">
+        <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+          <a href="https://sca.coffee/research/coffee-standards" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold">
+            SCA (Specialty Coffee Association) Water &amp; Brewing Standards ↗
+          </a>
+          <span style="color:var(--muted)">— 18–22% extraction yield, 200°F (93°C) brew temperature, and 40–75 ppm calcium hardness targets.</span>
+        </li>
+        <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+          <a href="https://www.ul.com/" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold">
+            UL 1082 Household Electric Coffee Makers Safety Standard ↗
+          </a>
+          <span style="color:var(--muted)">— 120V/15A (1,800W max) and 20A (2,400W max) North American kitchen circuit load safety limits.</span>
+        </li>
+        <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+          <a href="https://www.nsf.org/" target="_blank" rel="noopener noreferrer" class="editorial-link font-semibold">
+            NSF International Water Filtration Standards (NSF/ANSI 42 &amp; 53) ↗
+          </a>
+          <span style="color:var(--muted)">— Ion-exchange scale softening and chlorine filtration criteria for home espresso reservoirs.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="editorial-sheet p-6 space-y-3 border-l-4" style="border-left-color:var(--accent)">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Zero Brand Sponsorship &amp; PR Policy</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        EspressoSizer accepts zero paid reviews, zero sponsored comparison placements, zero affiliate-commission steering, and zero free review machines in exchange for coverage. Manufacturer engineers and authorized service technicians may submit factual spec sheet corrections to <a href={`mailto:${contactEmail}`} class="editorial-link font-semibold">{contactEmail}</a>, which we evaluate strictly on verifiable technical documentation.
+      </p>
+    </section>
+  </article>
+
+  <script>
+    import { safeCopyText } from '../lib/checkout-client';
+
+    const copyBtn = document.getElementById('copy-contact-email-btn') as HTMLButtonElement | null;
+    const statusEl = document.getElementById('copy-contact-status');
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const email = copyBtn.getAttribute('data-email') || 'es@espressosizer.com';
+        const ok = await safeCopyText(email);
+        if (ok) {
+          copyBtn.textContent = 'Copied ✓';
+          if (statusEl) statusEl.textContent = `Copied ${email} to clipboard.`;
+          window.setTimeout(() => {
+            copyBtn.textContent = 'Copy Email';
+          }, 2200);
+        } else if (statusEl) {
+          statusEl.textContent = `Copy unavailable — email ${email} directly.`;
+        }
+      });
+    }
+  </script>
+</BaseLayout>

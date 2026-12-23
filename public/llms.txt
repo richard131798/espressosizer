@@ -1,0 +1,25 @@
+# EspressoSizer
+
+> Home Espresso Machine & Grinder Sizer (2026) — Boiler Architecture, Burr Geometry & 5-Year TCO Calculator
+
+## Key Pages
+- [Home Sizer](https://espressosizer.com/): Interactive boiler architecture, grinder burr diameter, and 5-year coffee-bean & filter TCO sizer
+- [Head-to-Head Comparisons](https://espressosizer.com/compare/): 12 verified 2026 espresso machine & grinder matchups (Breville, Profitec, Lelit, Gaggia, Ninja, DF64, Niche Zero)
+- [Barista Setup Blueprints](https://espressosizer.com/setups/): 10 home-barista sizing guides (4 lattes/day, 3-minute heat-up, light-roast 64mm flat burrs, Dual Boiler vs HX, SCA water hardness)
+- [Handbook](https://espressosizer.com/handbook/): Field notes, extraction math, and maintenance checklists
+- [About & Methodology](https://espressosizer.com/about/): SCA water/brewing standards, UL 1082 electrical safety, and independent editorial methodology
+- [Privacy Policy](https://espressosizer.com/privacy/): Privacy and cookie disclosures
+- [Affiliate Disclosure](https://espressosizer.com/refund/): FTC Amazon Associates disclosure and third-party retailer policy
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://espressosizer.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://espressosizer.com/mcp/server-card): Tool schemas (`size_espresso_setup`, `compare_espresso_machines`) and Streamable HTTP transport metadata
+- [Read-Only MCP Endpoint](https://espressosizer.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`tools/list`, `tools/call`)
+
+## Authoritative Standards Cited
+- Specialty Coffee Association (SCA) Water & Brewing Standards: https://sca.coffee/research/coffee-standards
+- UL 1082 Household Electric Coffee Makers Safety: https://www.ul.com/
+- NSF International Water Filtration Standards: https://www.nsf.org/
+
+## Contact
+- Email: support@espressosizer.com
